@@ -1,8 +1,7 @@
 import random
 import math
-import numpy
-import scipy
 import matplotlib.pyplot as plt
+import scipy.stats
 
 _DEFAULT_DISTRIBUTION_SIZE: int = 1000
 _DEFAULT_QUANTILE: float = 0.01
@@ -21,23 +20,23 @@ def get_quantile(distribution: list[float], quant: float) -> float:
 
 
 def get_median(distribution: list[float]) -> float:
-    distrubution_size: int = len(distribution)
-    assert distrubution_size > 0
-    if distrubution_size % 2 == 1:
-        return distribution[distrubution_size // 2]
+    distribution_size: int = len(distribution)
+    assert distribution_size > 0
+    if distribution_size % 2 == 1:
+        return distribution[distribution_size // 2]
     else:
         return (
-            distribution[distrubution_size // 2]
-            + distribution[distrubution_size // 2 - 1]
+            distribution[distribution_size // 2]
+            + distribution[distribution_size // 2 - 1]
         ) / 2
 
 
 def get_expected_value(distribution: list[float]) -> float:
-    distrubution_size: int = len(distribution)
+    distribution_size: int = len(distribution)
     expected_value: float = 0
     for x in distribution:
-        expected_value += x / distrubution_size
-    return expected_value
+        expected_value += x
+    return expected_value / distribution_size
 
 
 def get_variance(distribution: list[float]) -> float:
@@ -58,7 +57,7 @@ def get_second_moment(distribution: list[float]) -> float:
 def get_statistics(distribution: list[float]) -> list[float]:
     return [
         get_variance(distribution),
-        get_quantile(distribution, 0.01),
+        get_quantile(distribution, _DEFAULT_QUANTILE),
         get_median(distribution),
         get_expected_value(distribution),
     ]
@@ -69,7 +68,7 @@ if __name__ == "__main__":
     _distribution.sort()
     print(f"Distribution size = {_DEFAULT_DISTRIBUTION_SIZE}")
     print(
-        f"Quanile {_DEFAULT_QUANTILE} = {get_quantile(_distribution, _DEFAULT_QUANTILE)}"
+        f"Quantile {_DEFAULT_QUANTILE} = {get_quantile(_distribution, _DEFAULT_QUANTILE)}"
     )
     print(f"Median = {get_median(_distribution)}")
     print(f"Expected value = {get_expected_value(_distribution)}")
@@ -99,7 +98,7 @@ if __name__ == "__main__":
             medians.append(get_median(_distribution))
             quantiles.append(get_quantile(_distribution, _DEFAULT_QUANTILE))
 
-        variance_variances.append(get_variance(variances))
+        variance_variances.append(scipy.stats.variation(variances))
         expected_value_variances.append(get_variance(expected_values))
         median_variances.append(get_variance(medians))
         quantile_variances.append(get_variance(quantiles))
@@ -107,7 +106,7 @@ if __name__ == "__main__":
     l1 = ax.plot(sizes, median_variances, label="median")
     l2 = ax.plot(sizes, expected_value_variances, label="expected value")
     l3 = ax.plot(sizes, variance_variances, label="variance")
-    l4 = ax.plot(sizes, quantile_variances, label="quantile 0.01")
+    l4 = ax.plot(sizes, quantile_variances, label=f"quantile {_DEFAULT_QUANTILE}")
 
     plt.legend(loc="best", fontsize="medium", frameon=True, ncol=1)
 
